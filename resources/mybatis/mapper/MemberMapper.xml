@@ -2,36 +2,70 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<!-- 必须严格等于Mapper接口的全类名 -->
+<!-- 严格匹配Mapper接口全类名 -->
 <mapper namespace="com.milotnt.mapper.MemberMapper">
+    <!-- 登录验证：补充所有字段，参数匹配@Param -->
     <select id="selectByAccountAndPassword" resultType="com.milotnt.pojo.Member">
+        SELECT
+            member_account AS memberAccount,
+            member_password AS memberPassword,
+            member_name AS memberName,
+            member_gender AS memberGender,
+            member_age AS memberAge,
+            member_height AS memberHeight,
+            member_weight AS memberWeight,
+            member_phone AS memberPhone,
+            card_time AS cardTime,
+            card_class AS cardClass,
+            card_next_class AS cardNextClass,
+            archive_status AS archiveStatus,
+            archive_time AS archiveTime
+        FROM member
+        WHERE member_account = #{account}
+          AND member_password = #{password}
+    </select>
+
+    <!-- 查询所有会员：字段完整，避免*通配符 -->
+    <select id="findAll" resultType="com.milotnt.pojo.Member">
+        SELECT
+            member_account AS memberAccount,
+            member_password AS memberPassword,
+            member_name AS memberName,
+            member_gender AS memberGender,
+            member_age AS memberAge,
+            member_height AS memberHeight,
+            member_weight AS memberWeight,
+            member_phone AS memberPhone,
+            card_time AS cardTime,
+            card_class AS cardClass,
+            card_next_class AS cardNextClass,
+            archive_status AS archiveStatus,
+            archive_time AS archiveTime
+        FROM member
+    </select>
+
+    <!-- 查询会员总数 -->
+    <select id="selectTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM member
+    </select>
+
+    <!-- 条件查询会员 -->
+    <select id="selectMemberByCondition" parameterType="map" resultType="com.milotnt.pojo.Member">
         SELECT
         member_account AS memberAccount,
         member_password AS memberPassword,
         member_name AS memberName,
         member_gender AS memberGender,
         member_age AS memberAge,
+        member_height AS memberHeight,
+        member_weight AS memberWeight,
+        member_phone AS memberPhone,
+        card_time AS cardTime,
+        card_class AS cardClass,
+        card_next_class AS cardNextClass,
         archive_status AS archiveStatus,
         archive_time AS archiveTime
-        <!-- 其他字段按Member实体类补充 -->
         FROM member
-        WHERE member_account = #{account}
-        AND member_password = #{password}
-    </select>
-
-    <!-- findAll方法的XML映射（id必须和接口方法名完全一致） -->
-    <select id="findAll" resultType="com.milotnt.pojo.Member">
-        SELECT * FROM member
-    </select>
-
-    <!-- selectTotalCount方法 -->
-    <select id="selectTotalCount" resultType="java.lang.Integer">
-        SELECT COUNT(*) FROM member
-    </select>
-
-    <!-- selectMemberByCondition方法 -->
-    <select id="selectMemberByCondition" parameterType="map" resultType="com.milotnt.pojo.Member">
-        SELECT * FROM member
         <where>
             <if test="memberName != null and memberName != ''">
                 AND member_name LIKE CONCAT('%', #{memberName}, '%')
@@ -45,9 +79,73 @@
         </where>
     </select>
 
-    <!-- 可选：把其他方法也移到XML（替代注解） -->
-    <insert id="insertMember" parameterType="com.milotnt.pojo.Member">
-        INSERT INTO member(member_account, member_password, member_name, member_gender, member_age, member_height, member_weight, member_phone, card_time, card_class, card_next_class, archive_status, archive_time)
-        VALUES(#{memberAccount}, #{memberPassword}, #{memberName}, #{memberGender}, #{memberAge}, #{memberHeight}, #{memberWeight}, #{memberPhone}, #{cardTime}, #{cardClass}, #{cardNextClass}, #{archiveStatus}, #{archiveTime})
+    <!-- 新增会员：支持自增主键（若member_account自增） -->
+    <insert id="insertMember"
+            parameterType="com.milotnt.pojo.Member"
+            useGeneratedKeys="true"
+            keyProperty="memberAccount">
+        INSERT INTO member(
+            member_account, member_password, member_name, member_gender,
+            member_age, member_height, member_weight, member_phone,
+            card_time, card_class, card_next_class, archive_status, archive_time
+        )
+        VALUES(
+                  #{memberAccount}, #{memberPassword}, #{memberName}, #{memberGender},
+                  #{memberAge}, #{memberHeight}, #{memberWeight}, #{memberPhone},
+                  #{cardTime}, #{cardClass}, #{cardNextClass}, #{archiveStatus}, #{archiveTime}
+              )
     </insert>
+
+    <!-- 修改会员信息 -->
+    <update id="updateMemberByMemberAccount" parameterType="com.milotnt.pojo.Member">
+        UPDATE member
+        SET
+            member_password = #{memberPassword},
+            member_name = #{memberName},
+            member_gender = #{memberGender},
+            member_age = #{memberAge},
+            member_height = #{memberHeight},
+            member_weight = #{memberWeight},
+            member_phone = #{memberPhone},
+            card_time = #{cardTime},
+            card_class = #{cardClass},
+            card_next_class = #{cardNextClass},
+            archive_status = #{archiveStatus},
+            archive_time = #{archiveTime}
+        WHERE member_account = #{memberAccount}
+    </update>
+
+    <!-- 删除会员 -->
+    <delete id="deleteByMemberAccount" parameterType="java.lang.Integer">
+        DELETE FROM member WHERE member_account = #{memberAccount}
+    </delete>
+
+    <!-- 归档会员：自动设置归档状态和时间 -->
+    <update id="archiveMember" parameterType="java.lang.Integer">
+        UPDATE member
+        SET
+            archive_status = 1,
+            archive_time = NOW()
+        WHERE member_account = #{memberAccount}
+    </update>
+
+    <!-- 根据账号查询会员 -->
+    <select id="selectByMemberAccount" parameterType="java.lang.Integer" resultType="com.milotnt.pojo.Member">
+        SELECT
+            member_account AS memberAccount,
+            member_password AS memberPassword,
+            member_name AS memberName,
+            member_gender AS memberGender,
+            member_age AS memberAge,
+            member_height AS memberHeight,
+            member_weight AS memberWeight,
+            member_phone AS memberPhone,
+            card_time AS cardTime,
+            card_class AS cardClass,
+            card_next_class AS cardNextClass,
+            archive_status AS archiveStatus,
+            archive_time AS archiveTime
+        FROM member
+        WHERE member_account = #{memberAccount}
+    </select>
 </mapper>

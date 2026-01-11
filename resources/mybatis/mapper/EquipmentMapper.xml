@@ -18,6 +18,10 @@
             equipment_message AS equipmentMessage    -- 新增
         FROM equipment
     </select>
+        <select id="selectTotalCount" resultType="java.lang.Integer">
+            <!-- 简单的查询总数SQL，确保语法正确（表名equipment按你的实际表名调整） -->
+            SELECT COUNT(*) FROM equipment
+        </select>
 
     <!-- 新增器材：包含新增的三个字段 -->
     <insert id="insertEquipment" parameterType="com.milotnt.pojo.Equipment"
@@ -48,4 +52,5 @@
             equipment_message = #{equipmentMessage}    -- 新增
         WHERE equipment_id = #{equipmentId}
     </update>
+
 </mapper>

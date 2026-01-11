@@ -9,16 +9,24 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 会员Service实现类（适配修改后的Mapper接口）
+ */
 @Service
 public class MemberServiceImpl implements MemberService {
 
+    // 自动注入Mapper（确保Spring能扫描到Mapper接口）
     @Autowired
     private MemberMapper memberMapper;
 
-    // 原有方法实现（保留）
     @Override
     public List<Member> findAll() {
         return memberMapper.findAll();
+    }
+
+    @Override
+    public Integer selectTotalCount() {
+        return memberMapper.selectTotalCount();
     }
 
     @Override
@@ -32,18 +40,8 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public Member userLogin(Member member) {
-        return memberMapper.selectByAccountAndPassword(member);
-    }
-
-    @Override
     public Boolean deleteByMemberAccount(Integer memberAccount) {
         return memberMapper.deleteByMemberAccount(memberAccount);
-    }
-
-    @Override
-    public Integer selectTotalCount() {
-        return memberMapper.selectTotalCount();
     }
 
     @Override
@@ -51,10 +49,15 @@ public class MemberServiceImpl implements MemberService {
         return memberMapper.selectByMemberAccount(memberAccount);
     }
 
-    // 新增实现
+    // 登录方法：参数类型改为Integer（匹配实体类memberAccount）
     @Override
-    public Boolean archiveMember(Integer account) {
-        return memberMapper.archiveMember(account);
+    public Member userLogin(Integer account, String password) {
+        return memberMapper.selectByAccountAndPassword(account, password);
+    }
+
+    @Override
+    public Boolean archiveMember(Integer memberAccount) {
+        return memberMapper.archiveMember(memberAccount);
     }
 
     @Override

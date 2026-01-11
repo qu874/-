@@ -6,16 +6,17 @@ import java.util.List;
 import java.util.Map;
 
 public interface MemberService {
-    // 原有方法（保留）
+    // 保留原有方法
     List<Member> findAll();
+    Integer selectTotalCount();
     Boolean insertMember(Member member);
     Boolean updateMemberByMemberAccount(Member member);
-    Member userLogin(Member member);
     Boolean deleteByMemberAccount(Integer memberAccount);
-    Integer selectTotalCount();
     List<Member> selectByMemberAccount(Integer memberAccount);
 
-    // 新增方法
-    Boolean archiveMember(Integer account); // 会员归档
-    List<Member> selectMemberByCondition(Map<String, Object> condition); // 高级查询
+    // 关键修改：参数改为Integer + String，匹配实现类
+    Member userLogin(Integer account, String password);
+
+    Boolean archiveMember(Integer memberAccount);
+    List<Member> selectMemberByCondition(Map<String, Object> condition);
 }

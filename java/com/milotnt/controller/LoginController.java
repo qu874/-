@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import javax.servlet.http.HttpSession;
 
-
 @Controller
 public class LoginController {
 
@@ -38,7 +37,7 @@ public class LoginController {
         return "userLogin";
     }
 
-    //管理员登录
+    //管理员登录（保持原有逻辑，若AdminService有类似问题需同步修正）
     @RequestMapping("/adminLogin")
     public String adminLogin(Admin admin, Model model, HttpSession session) {
         Admin admin1 = adminService.adminLogin(admin);
@@ -69,10 +68,16 @@ public class LoginController {
         return "adminLogin";
     }
 
-    //会员登录
+    //会员登录（核心修改：从Member对象提取参数，适配Service的Integer+String方法）
     @RequestMapping("/userLogin")
     public String userLogin(Member member, Model model, HttpSession session) {
-        Member member1 = memberService.userLogin(member);
+        // 1. 从Member对象中提取账号和密码（匹配实体类的memberAccount/Password字段）
+        Integer account = member.getMemberAccount();
+        String password = member.getMemberPassword();
+
+        // 2. 调用Service的Integer+String版本userLogin（关键修复）
+        Member member1 = memberService.userLogin(account, password);
+
         if (member1 != null) {
             model.addAttribute("member", member1);
             session.setAttribute("user", member1);

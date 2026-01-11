@@ -1,7 +1,9 @@
 package com.milotnt.pojo;
 
-import java.util.Date;
+import lombok.Data;
 
+import java.util.Date;
+@Data
 public class Equipment {
     // 原有字段
     private Integer equipmentId;
