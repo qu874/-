@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 必须严格等于Mapper接口的全类名 -->
+<mapper namespace="com.milotnt.mapper.MemberMapper">
+    <select id="selectByAccountAndPassword" resultType="com.milotnt.pojo.Member">
+        SELECT
+        member_account AS memberAccount,
+        member_password AS memberPassword,
+        member_name AS memberName,
+        member_gender AS memberGender,
+        member_age AS memberAge,
+        archive_status AS archiveStatus,
+        archive_time AS archiveTime
+        <!-- 其他字段按Member实体类补充 -->
+        FROM member
+        WHERE member_account = #{account}
+        AND member_password = #{password}
+    </select>
+
+    <!-- findAll方法的XML映射（id必须和接口方法名完全一致） -->
+    <select id="findAll" resultType="com.milotnt.pojo.Member">
+        SELECT * FROM member
+    </select>
+
+    <!-- selectTotalCount方法 -->
+    <select id="selectTotalCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM member
+    </select>
+
+    <!-- selectMemberByCondition方法 -->
+    <select id="selectMemberByCondition" parameterType="map" resultType="com.milotnt.pojo.Member">
+        SELECT * FROM member
+        <where>
+            <if test="memberName != null and memberName != ''">
+                AND member_name LIKE CONCAT('%', #{memberName}, '%')
+            </if>
+            <if test="memberGender != null and memberGender != ''">
+                AND member_gender = #{memberGender}
+            </if>
+            <if test="archiveStatus != null">
+                AND archive_status = #{archiveStatus}
+            </if>
+        </where>
+    </select>
+
+    <!-- 可选：把其他方法也移到XML（替代注解） -->
+    <insert id="insertMember" parameterType="com.milotnt.pojo.Member">
+        INSERT INTO member(member_account, member_password, member_name, member_gender, member_age, member_height, member_weight, member_phone, card_time, card_class, card_next_class, archive_status, archive_time)
+        VALUES(#{memberAccount}, #{memberPassword}, #{memberName}, #{memberGender}, #{memberAge}, #{memberHeight}, #{memberWeight}, #{memberPhone}, #{cardTime}, #{cardClass}, #{cardNextClass}, #{archiveStatus}, #{archiveTime})
+    </insert>
+</mapper>

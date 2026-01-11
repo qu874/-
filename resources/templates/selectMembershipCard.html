@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="adminCommon::common-header"></head>
+<body class="sb-nav-fixed">
+<nav th:replace="adminCommon::common-navbar"></nav>
+<div id="layoutSidenav">
+    <div th:replace="adminCommon::common-sidenav"></div>
+    <div id="layoutSidenav_content">
+        <main>
+            <div class="container-fluid px-4">
+                <h1 class="mt-4">会籍卡管理</h1>
+                <ol class="breadcrumb mb-4">
+                    <li class="breadcrumb-item"><a th:href="@{/toAdminMain}">主页</a></li>
+                    <li class="breadcrumb-item active">会籍卡管理</li>
+                </ol>
+
+                <!-- 按会员查卡 -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-search me-1"></i>按会员查询
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/membership/selCardByMember}" method="get">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <input type="text" name="memberAccount" class="form-control" placeholder="输入会员账号">
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-primary">查询</button>
+                                    <a th:href="@{/membership/toAddCard}" class="btn btn-success">办理新卡</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 会籍卡列表 -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-table me-1"></i>会籍卡信息表
+                    </div>
+                    <div class="card-body">
+                        <table id="datatablesSimple">
+                            <thead>
+                            <tr>
+                                <th>卡ID</th>
+                                <th>会员账号</th>
+                                <th>卡类型</th>
+                                <th>状态</th>
+                                <th>生效时间</th>
+                                <th>过期时间</th>
+                                <th>最后续费时间</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="card:${cardList}">
+                                <td th:text="${card.cardId}">卡ID</td>
+                                <td th:text="${card.memberAccount}">会员账号</td>
+                                <td th:text="${card.cardType}">卡类型</td>
+                                <td th:text="${card.cardStatus == 0 ? '正常' : (card.cardStatus == 1 ? '挂失' : (card.cardStatus == 2 ? '冻结' : '过期'))}">状态</td>
+                                <td th:text="${#dates.format(card.startTime, 'yyyy-MM-dd HH:mm')}">生效时间</td>
+                                <td th:text="${#dates.format(card.endTime, 'yyyy-MM-dd HH:mm')}">过期时间</td>
+                                <td th:text="${card.renewTime != null ? #dates.format(card.renewTime, 'yyyy-MM-dd HH:mm') : '-'}">最后续费时间</td>
+                                <td>
+                                    <a th:href="@{/membership/toRenewCard(cardId=${card.cardId})}"
+                                       th:if="${card.cardStatus == 0}" style="text-decoration: none">
+                                        <input type="button" class="btn btn-sm btn-outline-primary" value="续费">
+                                    </a>
+                                    <a th:href="@{/membership/toUpgradeCard(cardId=${card.cardId})}"
+                                       th:if="${card.cardStatus == 0}" style="text-decoration: none">
+                                        <input type="button" class="btn btn-sm btn-outline-info" value="升级">
+                                    </a>
+                                    <a th:href="@{/membership/toTransferCard(cardId=${card.cardId})}"
+                                       th:if="${card.cardStatus == 0}" style="text-decoration: none">
+                                        <input type="button" class="btn btn-sm btn-outline-secondary" value="转让">
+                                    </a>
+                                    <a th:href="@{/membership/lossCard(cardId=${card.cardId}, lossHandle='用户挂失')}"
+                                       th:if="${card.cardStatus == 0}" style="text-decoration: none">
+                                        <input type="button" class="btn btn-sm btn-outline-warning" value="挂失">
+                                    </a>
+                                    <a th:href="@{/membership/unLossCard(cardId=${card.cardId}, lossHandle='解除挂失')}"
+                                       th:if="${card.cardStatus == 1}" style="text-decoration: none">
+                                        <input type="button" class="btn btn-sm btn-outline-success" value="解挂">
+                                    </a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="adminCommon::common-footer"></footer>
+    </div>
+</div>
+<div th:include="adminCommon::common-scripts"></div>
+</body>
+</html>
